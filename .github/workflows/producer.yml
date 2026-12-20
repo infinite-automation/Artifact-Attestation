@@ -1,0 +1,18 @@
+name: Upload greeting
+
+on: push
+
+permissions: {}
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create a text file
+        run: echo "Hello from GitHub Actions!" > hello.txt
+
+      - name: Upload greeting
+        uses: actions/upload-artifact@v4
+        with:
+          name: greeting
+          path: hello.txt
