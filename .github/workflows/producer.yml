@@ -1,18 +1,33 @@
-name: Upload greeting
+name: Merge application artifacts
 
 on: push
 
 permissions: {}
 
 jobs:
-  produce:
+  build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        component: [frontend, backend, database]
     steps:
-      - name: Create a text file
-        run: echo "Hello from GitHub Actions!" > hello.txt
+      - name: Create component file
+        run: echo "Hello from ${{ matrix.component }}!" > ${{ matrix.component }}.txt
 
-      - name: Upload greeting
+      - name: Upload component artifact
         uses: actions/upload-artifact@v4
         with:
-          name: greeting
-          path: hello.txt
+          name: build-${{ matrix.component }}
+          path: ${{ matrix.component }}.txt
+          if-no-files-found: error
+
+  merge:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Combine all three artifacts into application
+        uses: actions/upload-artifact/merge@v4
+        with:
+          name: application
+          pattern: build-*
+          delete-merged: true

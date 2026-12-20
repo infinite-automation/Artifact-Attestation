@@ -1,8 +1,8 @@
-name: Download greeting
+name: Download merged application
 
 on:
   workflow_run:
-    workflows: ["Upload greeting"]
+    workflows: ["Merge application artifacts"]
     types: [completed]
     branches: [main]
 
@@ -14,13 +14,16 @@ jobs:
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Download greeting from the triggering run
+      - name: Download application from the triggering run
         uses: actions/download-artifact@v8
         with:
-          name: greeting
+          name: application
           path: shared
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
 
-      - name: Display the greeting
-        run: cat shared/hello.txt
+      - name: Check and display all three component files
+        run: |
+          for component in frontend backend database; do
+            grep -Fx "Hello from $component!" "shared/$component.txt"
+          done
